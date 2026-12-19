@@ -352,6 +352,8 @@ body.cinematic-enter .page-shell {
 .timeline {
     max-width: 440px;
     margin: 40px auto 0;
+    align-self: start;
+    width: 100%;
 }
 
 .timeline-item {
