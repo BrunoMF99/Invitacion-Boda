@@ -305,3 +305,27 @@ body.cinematic-enter .page-shell {
   .opening-florals, .envelope, body.cinematic-enter .page-shell { animation: none !important; }
   .reveal { filter: none; opacity: 1; transform: none; transition: none; }
 }
+
+
+/* FIX DE INTERACCIÓN: los adornos de fondo no deben interceptar clics */
+.opening-screen {
+  isolation: isolate;
+}
+.opening-florals {
+  z-index: 0;
+  pointer-events: none;
+}
+.opening-screen > :not(.opening-florals) {
+  position: relative;
+  z-index: 1;
+}
+.open-button {
+  position: relative;
+  z-index: 3;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.envelope, .envelope * {
+  pointer-events: none;
+}

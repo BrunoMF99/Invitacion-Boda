@@ -1,5 +1,5 @@
 document.addEventListener("DOMContentLoaded", () => {
-  /* Apertura del sobre + inicio de audio tras interacción del usuario */
+  /* Apertura del sobre: el clic inicia animación y música sin bloquearse */
   const openingScreen = document.getElementById("opening-screen");
   const envelope = document.getElementById("envelope");
   const openButton = document.getElementById("open-invitation");
@@ -7,49 +7,63 @@ document.addEventListener("DOMContentLoaded", () => {
   const musicButton = document.getElementById("music-toggle");
   let invitationOpened = false;
 
-  openButton.addEventListener("click", async () => {
-    if (invitationOpened) return;
-    invitationOpened = true;
-    envelope.classList.add("open");
-    openingScreen.classList.add("cinematic-exit");
-    document.body.classList.add("cinematic-enter");
-    musicButton.classList.add("active");
-    try {
-      await music.play();
-      musicButton.classList.add("playing");
-      musicButton.setAttribute("aria-label", "Pausar música");
-    } catch (error) {
-      // El invitado podrá iniciar la música desde el control flotante.
-      musicButton.classList.remove("playing");
-      console.info("Audio pendiente de iniciar manualmente:", error.message);
-    }
-    window.setTimeout(() => {
-      openingScreen.classList.add("hidden");
-    }, 1450);
+  if (openingScreen && envelope && openButton) {
+    openButton.addEventListener("click", () => {
+      if (invitationOpened) return;
+      invitationOpened = true;
+      openButton.disabled = true;
+      openButton.setAttribute("aria-busy", "true");
+      envelope.classList.add("open");
+      document.body.classList.add("cinematic-enter");
 
-    window.setTimeout(() => {
-      document.body.classList.remove("locked");
-      document.body.classList.add("invitation-opened");
-    }, 2350);
-  });
+      // Mostrar el control aunque el navegador no permita reproducir el audio.
+      if (musicButton) musicButton.classList.add("active");
 
-  musicButton.addEventListener("click", async () => {
-    if (music.paused) {
-      try {
-        await music.play();
-        musicButton.classList.add("playing");
-        musicButton.setAttribute("aria-label", "Pausar música");
-      } catch (error) {
-        console.info("No se pudo reproducir el audio:", error.message);
+      // No esperamos la promesa de audio para continuar la apertura visual.
+      if (music) {
+        const playAttempt = music.play();
+        if (playAttempt && typeof playAttempt.then === "function") {
+          playAttempt.then(() => {
+            musicButton?.classList.add("playing");
+            musicButton?.setAttribute("aria-label", "Pausar música");
+          }).catch(error => {
+            console.info("La música no pudo iniciarse automáticamente; puedes activarla con el botón ♫.", error.message);
+          });
+        }
       }
-    } else {
-      music.pause();
-      musicButton.classList.remove("playing");
-      musicButton.setAttribute("aria-label", "Reproducir música");
-    }
-  });
-  music.addEventListener("pause", () => musicButton.classList.remove("playing"));
-  music.addEventListener("play", () => musicButton.classList.add("playing"));
+
+      // La pantalla se desvanece y luego se habilita el desplazamiento.
+      window.setTimeout(() => openingScreen.classList.add("hidden"), 1500);
+      window.setTimeout(() => {
+        document.body.classList.remove("locked");
+        document.body.classList.add("invitation-opened");
+        openButton.removeAttribute("aria-busy");
+      }, 1900);
+    }, { once: true });
+  } else {
+    console.error("No se encontraron los elementos necesarios para abrir la invitación.");
+  }
+
+  /* Control de música */
+  if (musicButton && music) {
+    musicButton.addEventListener("click", async () => {
+      if (music.paused) {
+        try {
+          await music.play();
+          musicButton.classList.add("playing");
+          musicButton.setAttribute("aria-label", "Pausar música");
+        } catch (error) {
+          console.info("No se pudo reproducir el audio:", error.message);
+        }
+      } else {
+        music.pause();
+        musicButton.classList.remove("playing");
+        musicButton.setAttribute("aria-label", "Reproducir música");
+      }
+    });
+    music.addEventListener("pause", () => musicButton.classList.remove("playing"));
+    music.addEventListener("play", () => musicButton.classList.add("playing"));
+  }
 
   /* Reveal al hacer scroll */
   const revealElements = document.querySelectorAll(".reveal");
