@@ -349,3 +349,15 @@ body.cinematic-enter .page-shell {
 .gallery-photo:hover img {
     transform: scale(1.08);
 }
+.timeline {
+    max-width: 440px;
+    margin: 40px auto 0;
+}
+
+.timeline-item {
+    margin-bottom: 32px;
+}
+
+.timeline-item:last-child {
+    margin-bottom: 0;
+}
