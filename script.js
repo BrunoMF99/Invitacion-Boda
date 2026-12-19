@@ -11,6 +11,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (invitationOpened) return;
     invitationOpened = true;
     envelope.classList.add("open");
+    openingScreen.classList.add("cinematic-exit");
+    document.body.classList.add("cinematic-enter");
     musicButton.classList.add("active");
     try {
       await music.play();
@@ -23,8 +25,12 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     window.setTimeout(() => {
       openingScreen.classList.add("hidden");
+    }, 1450);
+
+    window.setTimeout(() => {
       document.body.classList.remove("locked");
-    }, 1600);
+      document.body.classList.add("invitation-opened");
+    }, 2350);
   });
 
   musicButton.addEventListener("click", async () => {

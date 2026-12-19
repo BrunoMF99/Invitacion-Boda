@@ -30,3 +30,10 @@ El número de confirmación ya está configurado en `script.js`: `51953211384` (
 5. Espera la publicación y abre la URL que GitHub muestre en Pages.
 
 La invitación no requiere servidor ni base de datos. Las fuentes e imágenes externas necesitan conexión a internet.
+
+
+## Versión floral cinematográfica
+- Fondo floral generado para la invitación: `assets/images/floral-frame.jpg`.
+- Apertura con flotación del sobre, zoom suave y fundido con desenfoque.
+- Entrada del sitio con animación cinematográfica y secciones que aparecen al hacer scroll.
+- La imagen floral se usa localmente, sin depender de un servicio externo para ese fondo.
